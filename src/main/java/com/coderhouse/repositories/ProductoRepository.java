@@ -1,4 +1,4 @@
-package com.coderhouse.repository;
+package com.coderhouse.repositories;
 
 import com.coderhouse.models.Producto;
 import org.springframework.data.jpa.repository.JpaRepository;

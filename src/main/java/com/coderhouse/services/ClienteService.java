@@ -5,12 +5,12 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.coderhouse.dto.AsociacionClienteProductoDTO;
 import com.coderhouse.interfaces.CRUDInterface;
 import com.coderhouse.models.Cliente;
 import com.coderhouse.models.Producto;
 import com.coderhouse.repositories.ClienteRepository;
 import com.coderhouse.repositories.ProductoRepository;
+import com.coderhouse.dto.AsociacionClienteProductoDTO;
 
 import jakarta.transaction.Transactional;
 
@@ -74,17 +74,17 @@ public class ClienteService implements CRUDInterface<Cliente, Long> {
     }
 
     @Transactional
-    public Cliente asociarClienteAProductos(AsociacionClienteProductoDTO dto) {
+    public Cliente asociarProductosACliente(AsociacionClienteProductoDTO dto) {
         Cliente cliente = findById(dto.getClienteId());
 
         for (Long productoId : dto.getProductoIds()) {
-
             Producto producto = productoRepo.findById(productoId)
-                    .orElseThrow(() -> new IllegalArgumentException("El Producto con ID " + productoId + " no existe"));
-
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "El producto con ID " + productoId + " no existe"));
 
             if (cliente.getProductos().contains(producto)) {
-                throw new IllegalStateException("El Cliente ya está asociado al Producto con ID: " + productoId);
+                throw new IllegalStateException(
+                        "El cliente ya está asociado al producto con ID " + productoId);
             }
 
             cliente.getProductos().add(producto);

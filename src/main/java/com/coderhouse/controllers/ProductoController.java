@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.coderhouse.dto.AsignacionDeCategoriaAProductoDTO;
 import com.coderhouse.models.Producto;
 import com.coderhouse.responses.ErrorResponse;
 import com.coderhouse.services.ProductoService;
@@ -81,28 +80,6 @@ public class ProductoController {
             return ResponseEntity.noContent().build(); // 204
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build(); // 404
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
-        }
-    }
-
-    @PostMapping("/asignar-categoria")
-    public ResponseEntity<?> asignarCategoriaAProducto(@RequestBody AsignacionDeCategoriaAProductoDTO dto) {
-        if (dto.getProductoId() == null || dto.getCategoriaId() == null) {
-            return ResponseEntity.badRequest().body("El parámetro ID no puede ser null");
-        }
-        try {
-            Producto productoActualizado = svc.asignarCategoriaAUnProducto(
-                    dto.getProductoId(),
-                    dto.getCategoriaId()
-            );
-            return ResponseEntity.ok(productoActualizado); // 200
-        } catch (IllegalArgumentException e) {
-            ErrorResponse error = new ErrorResponse("Error 404", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error); // 404
-        } catch (IllegalStateException e) {
-            ErrorResponse error = new ErrorResponse("Conflicto", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build(); // 500
         }

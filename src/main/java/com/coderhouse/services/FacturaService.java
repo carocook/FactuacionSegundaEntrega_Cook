@@ -6,8 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.coderhouse.interfaces.CRUDInterface;
+import com.coderhouse.models.Cliente;
 import com.coderhouse.models.Factura;
+import com.coderhouse.repositories.ClienteRepository;
 import com.coderhouse.repositories.FacturaRepository;
+import com.coderhouse.dto.AsignacionDeFacturaAClienteDTO;
 
 import jakarta.transaction.Transactional;
 
@@ -15,9 +18,13 @@ import jakarta.transaction.Transactional;
 public class FacturaService implements CRUDInterface<Factura, Long> {
 
     private final String message = "Factura no encontrada";
+    private final String messageCliente = "Cliente no encontrado";
 
     @Autowired
     private FacturaRepository repo;
+
+    @Autowired
+    private ClienteRepository clienteRepo;
 
     @Override
     public List<Factura> findAll() {
@@ -64,5 +71,16 @@ public class FacturaService implements CRUDInterface<Factura, Long> {
             throw new IllegalArgumentException(message);
         }
         repo.deleteById(id);
+    }
+
+    @Transactional
+    public Factura asignarFacturaACliente(AsignacionDeFacturaAClienteDTO dto) {
+        Factura factura = findById(dto.getFacturaId());
+        Cliente cliente = clienteRepo.findById(dto.getClienteId())
+                .orElseThrow(() -> new IllegalArgumentException(messageCliente));
+
+        factura.setCliente(cliente);
+
+        return repo.save(factura);
     }
 }

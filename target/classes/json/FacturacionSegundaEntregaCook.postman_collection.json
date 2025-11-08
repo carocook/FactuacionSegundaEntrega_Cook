@@ -1,0 +1,142 @@
+{
+  "info": {
+    "_postman_id": "f0c1234d-5678-49ab-9cde-aaaabbbbcccc",
+    "name": "Facturación - Segunda Entrega Cook",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get All Clientes",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/clientes", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "clientes"] }
+      }
+    },
+    {
+      "name": "Get Cliente by ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/clientes/1", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "clientes", "1"] }
+      }
+    },
+    {
+      "name": "Crear Cliente",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"dni\": 40888999,\n\t\"apellido\": \"Cook\",\n\t\"nombre\": \"Carolina\"\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/clientes/create", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "clientes", "create"] }
+      }
+    },
+    {
+      "name": "Actualizar Cliente",
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"dni\": 40888999,\n\t\"apellido\": \"Cook\",\n\t\"nombre\": \"Carolina Actualizada\"\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/clientes/1", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "clientes", "1"] }
+      }
+    },
+    {
+      "name": "Eliminar Cliente",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "http://localhost:8080/api/clientes/1", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "clientes", "1"] }
+      }
+    },
+    {
+      "name": "Get All Productos",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/productos", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "productos"] }
+      }
+    },
+    {
+      "name": "Get Producto by ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/productos/2", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "productos", "2"] }
+      }
+    },
+    {
+      "name": "Crear Producto",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"codigo\": \"P001\",\n\t\"descripcion\": \"Calefactor eléctrico A++\",\n\t\"precio\": 120000,\n\t\"stock\": 8\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/productos/create", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "productos", "create"] }
+      }
+    },
+    {
+      "name": "Actualizar Producto",
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"codigo\": \"P001\",\n\t\"descripcion\": \"Calefactor eléctrico actualizado\",\n\t\"precio\": 125000,\n\t\"stock\": 10\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/productos/2", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "productos", "2"] }
+      }
+    },
+    {
+      "name": "Eliminar Producto",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "http://localhost:8080/api/productos/2", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "productos", "2"] }
+      }
+    },
+    {
+      "name": "Get All Facturas",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/facturas", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "facturas"] }
+      }
+    },
+    {
+      "name": "Get Factura by ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/facturas/3", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "facturas", "3"] }
+      }
+    },
+    {
+      "name": "Crear Factura",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"fecha\": \"2025-11-08\",\n\t\"total\": 0\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/facturas/create", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "facturas", "create"] }
+      }
+    },
+    {
+      "name": "Asignar Cliente a Factura",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"facturaId\": 3,\n\t\"clienteId\": 1\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/facturas/asignar-cliente", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "facturas", "asignar-cliente"] }
+      }
+    },
+    {
+      "name": "Asignar Productos a Factura",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"facturaId\": 3,\n\t\"productoIds\": [1, 2]\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/facturas/asignar-productos", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "facturas", "asignar-productos"] }
+      }
+    }
+  ]
+}

@@ -6,9 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.coderhouse.interfaces.CRUDInterface;
-import com.coderhouse.models.Categoria;
 import com.coderhouse.models.Producto;
-import com.coderhouse.repositories.CategoriaRepository;
 import com.coderhouse.repositories.ProductoRepository;
 
 import jakarta.transaction.Transactional;
@@ -17,13 +15,9 @@ import jakarta.transaction.Transactional;
 public class ProductoService implements CRUDInterface<Producto, Long> {
 
     private final String message = "Producto no encontrado";
-    private final String messageCat = "Categoría no encontrada";
 
     @Autowired
     private ProductoRepository repo;
-
-    @Autowired
-    private CategoriaRepository repoCategoria;
 
     @Override
     public List<Producto> findAll() {
@@ -39,8 +33,8 @@ public class ProductoService implements CRUDInterface<Producto, Long> {
     @Override
     @Transactional
     public Producto save(Producto productoNuevo) {
-        if (productoNuevo.getNombre() != null && repo.existsByNombre(productoNuevo.getNombre())) {
-            throw new IllegalStateException("El producto con este nombre ya existe");
+        if (productoNuevo.getDescripcion() != null && repo.existsByDescripcion(productoNuevo.getDescripcion())) {
+            throw new IllegalStateException("El producto con esta descripción ya existe");
         }
         return repo.save(productoNuevo);
     }
@@ -50,8 +44,8 @@ public class ProductoService implements CRUDInterface<Producto, Long> {
     public Producto update(Long id, Producto productoActualizado) {
         Producto producto = findById(id);
 
-        if (productoActualizado.getNombre() != null && !productoActualizado.getNombre().isEmpty()) {
-            producto.setNombre(productoActualizado.getNombre());
+        if (productoActualizado.getDescripcion() != null && !productoActualizado.getDescripcion().isEmpty()) {
+            producto.setDescripcion(productoActualizado.getDescripcion());
         }
         if (productoActualizado.getPrecio() != null) {
             producto.setPrecio(productoActualizado.getPrecio());
@@ -69,22 +63,5 @@ public class ProductoService implements CRUDInterface<Producto, Long> {
             throw new IllegalArgumentException(message);
         }
         repo.deleteById(id);
-    }
-
-    @Transactional
-    public Producto asignarCategoriaAUnProducto(Long productoId, Long categoriaId) {
-        Producto producto = repo.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException(message));
-
-        Categoria categoria = repoCategoria.findById(categoriaId)
-                .orElseThrow(() -> new IllegalArgumentException(messageCat));
-
-        if (producto.getCategoria() != null && producto.getCategoria().getId().equals(categoriaId)) {
-            throw new IllegalStateException("El producto ya tiene esta categoría asignada");
-        }
-
-        producto.setCategoria(categoria);
-
-        return repo.save(producto);
     }
 }

@@ -7,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class AsignacionDeProductosAFacturaDTO {
-    private Long facturaId;
+public class AsociacionClienteProductoDTO {
+    private Long clienteId;
     private List<Long> productoIds;
 }

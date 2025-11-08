@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import com.coderhouse.models.Cliente;
 import com.coderhouse.responses.ErrorResponse;
 import com.coderhouse.services.ClienteService;
-import com.coderhouse.dto.AsociarProductoClienteDTO;
+import com.coderhouse.dto.AsociacionClienteProductoDTO;
 
 @RestController
 @RequestMapping("/api/clientes")
@@ -25,7 +25,7 @@ public class ClienteController {
             List<Cliente> clientes = clienteService.findAll();
             return ResponseEntity.ok(clientes);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -35,9 +35,9 @@ public class ClienteController {
             Cliente cliente = clienteService.findById(clienteId);
             return ResponseEntity.ok(cliente);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -45,24 +45,25 @@ public class ClienteController {
     public ResponseEntity<?> createCliente(@RequestBody Cliente cliente) {
         try {
             Cliente clienteCreado = clienteService.save(cliente);
-            return ResponseEntity.status(HttpStatus.CREATED).body(clienteCreado); // 201
+            return ResponseEntity.status(HttpStatus.CREATED).body(clienteCreado);
         } catch (IllegalStateException e) {
-            ErrorResponse error = new ErrorResponse("Conflicto", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ErrorResponse("Conflicto", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
     @PutMapping("/{clienteId}")
-    public ResponseEntity<Cliente> updateClienteById(@PathVariable Long clienteId, @RequestBody Cliente clienteActualizado) {
+    public ResponseEntity<Cliente> updateClienteById(@PathVariable Long clienteId,
+                                                     @RequestBody Cliente clienteActualizado) {
         try {
             Cliente cliente = clienteService.update(clienteId, clienteActualizado);
-            return ResponseEntity.ok(cliente); // 200
+            return ResponseEntity.ok(cliente);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -70,20 +71,27 @@ public class ClienteController {
     public ResponseEntity<Void> deleteClienteById(@PathVariable Long clienteId) {
         try {
             clienteService.deleteById(clienteId);
-            return ResponseEntity.noContent().build(); // 204
+            return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
     @PostMapping("/asociar-productos")
-    public ResponseEntity<?> asociarProductosACliente(@RequestBody AsociarProductoClienteDTO dto) {
+    public ResponseEntity<?> asociarProductosACliente(@RequestBody AsociacionClienteProductoDTO dto) {
         try {
             Cliente cliente = clienteService.asociarProductosACliente(dto);
-            return ResponseEntity.ok(cliente); // 200
+            return ResponseEntity.ok(cliente);
         } catch (IllegalStateException e) {
-            ErrorResponse error = new ErrorResponse("Conflicto", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ErrorResponse("Conflicto", e.getMessage()));
         } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("No encontrado", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+}
