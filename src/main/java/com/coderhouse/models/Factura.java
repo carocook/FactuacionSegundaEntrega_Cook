@@ -21,4 +21,8 @@ public class Factura {
 
     @Column(name = "Total", nullable = false)
     private float total;
+
+    @ManyToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
 }

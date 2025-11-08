@@ -47,12 +47,9 @@ public class ProductoService implements CRUDInterface<Producto, Long> {
         if (productoActualizado.getDescripcion() != null && !productoActualizado.getDescripcion().isEmpty()) {
             producto.setDescripcion(productoActualizado.getDescripcion());
         }
-        if (productoActualizado.getPrecio() != null) {
-            producto.setPrecio(productoActualizado.getPrecio());
-        }
-        if (productoActualizado.getStock() != null) {
-            producto.setStock(productoActualizado.getStock());
-        }
+
+        producto.setPrecio(productoActualizado.getPrecio());
+        producto.setStock(productoActualizado.getStock());
 
         return repo.save(producto);
     }
