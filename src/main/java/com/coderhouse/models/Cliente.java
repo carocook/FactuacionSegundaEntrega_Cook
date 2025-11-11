@@ -3,6 +3,7 @@ package com.coderhouse.models;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -12,7 +13,7 @@ import lombok.*;
 @AllArgsConstructor
 @ToString
 @Entity
-@Table(name = "Clientes")
+@Table(name = "cliente")
 public class Cliente {
 
     @Id
@@ -28,6 +29,4 @@ public class Cliente {
     @Column(name = "DNI", nullable = false, unique = true)
     private int dni;
 
-    @ManyToMany(mappedBy = "clientes", fetch = FetchType.EAGER)
-    private List<Producto> productos = new ArrayList<>();
 }

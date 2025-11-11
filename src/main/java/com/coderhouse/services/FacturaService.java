@@ -2,15 +2,21 @@ package com.coderhouse.services;
 
 import java.util.List;
 
+import com.coderhouse.dto.ItemFacturaDTO;
+import com.coderhouse.models.FacturaProducto;
+import com.coderhouse.models.FacturaProductoId;
+import com.coderhouse.repositories.FacturaProductoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.coderhouse.dto.FacturaRequestDTO;
 import com.coderhouse.interfaces.CRUDInterface;
 import com.coderhouse.models.Cliente;
 import com.coderhouse.models.Factura;
+import com.coderhouse.models.Producto;
 import com.coderhouse.repositories.ClienteRepository;
 import com.coderhouse.repositories.FacturaRepository;
-import com.coderhouse.dto.AsignacionDeFacturaAClienteDTO;
+import com.coderhouse.repositories.ProductoRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -21,10 +27,16 @@ public class FacturaService implements CRUDInterface<Factura, Long> {
     private final String messageCliente = "Cliente no encontrado";
 
     @Autowired
+    private FacturaProductoRepository itemFacturaRepo;
+
+    @Autowired
     private FacturaRepository repo;
 
     @Autowired
     private ClienteRepository clienteRepo;
+
+    @Autowired
+    private ProductoRepository productoRepo;
 
     @Override
     public List<Factura> findAll() {
@@ -58,8 +70,8 @@ public class FacturaService implements CRUDInterface<Factura, Long> {
             factura.setTotal(facturaActualizada.getTotal());
         }
 
-        if (facturaActualizada.getFechaEmision() != null) {
-            factura.setFechaEmision(facturaActualizada.getFechaEmision());
+        if (facturaActualizada.getFecha() != null) {
+            factura.setFecha(facturaActualizada.getFecha());
         }
 
         return repo.save(factura);
@@ -74,13 +86,51 @@ public class FacturaService implements CRUDInterface<Factura, Long> {
     }
 
     @Transactional
-    public Factura asignarFacturaACliente(AsignacionDeFacturaAClienteDTO dto) {
-        Factura factura = findById(dto.getFacturaId());
+    public Factura createFactura(FacturaRequestDTO dto) {
+        // 1. Validar y obtener Cliente
         Cliente cliente = clienteRepo.findById(dto.getClienteId())
-                .orElseThrow(() -> new IllegalArgumentException(messageCliente));
+                .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado"));
 
+        if (dto.getNumero() == null || dto.getNumero().trim().isEmpty() || repo.existsByNumero(dto.getNumero())) {
+            throw new IllegalStateException("Número de factura inválido o ya existe");
+        }
+
+        Factura factura = new Factura();
+        factura.setNumero(dto.getNumero());
         factura.setCliente(cliente);
+        factura.setTotal(0.0f);
 
+        factura = repo.save(factura);
+
+        float totalFactura = 0.0f;
+
+        for (ItemFacturaDTO itemDto : dto.getItems()) {
+            Producto producto = productoRepo.findById(itemDto.getProductoId())
+                    .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado con ID: " + itemDto.getProductoId()));
+
+            if (itemDto.getCantidad() <= 0) {
+                throw new IllegalArgumentException("La cantidad debe ser un número positivo para el producto ID: " + itemDto.getProductoId());
+            }
+
+            FacturaProductoId fpId = new FacturaProductoId();
+            fpId.setFacturaId(factura.getId());
+            fpId.setProductoId(producto.getId());
+
+            FacturaProducto item = new FacturaProducto();
+            item.setId(fpId);
+            item.setFactura(factura);
+            item.setProducto(producto);
+            item.setCantidad(itemDto.getCantidad());
+
+
+            float subtotal = itemDto.getCantidad() * producto.getPrecio();
+            item.setSubtotal(subtotal);
+            factura.getItems().add(item);
+            totalFactura += subtotal;
+             itemFacturaRepo.save(item);
+        }
+
+        factura.setTotal(totalFactura);
         return repo.save(factura);
     }
 }

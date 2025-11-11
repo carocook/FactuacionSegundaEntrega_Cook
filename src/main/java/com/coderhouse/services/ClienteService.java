@@ -10,7 +10,6 @@ import com.coderhouse.models.Cliente;
 import com.coderhouse.models.Producto;
 import com.coderhouse.repositories.ClienteRepository;
 import com.coderhouse.repositories.ProductoRepository;
-import com.coderhouse.dto.AsociacionClienteProductoDTO;
 
 import jakarta.transaction.Transactional;
 
@@ -71,28 +70,5 @@ public class ClienteService implements CRUDInterface<Cliente, Long> {
             throw new IllegalArgumentException(message);
         }
         repo.deleteById(id);
-    }
-
-    @Transactional
-    public Cliente asociarProductosACliente(AsociacionClienteProductoDTO dto) {
-        Cliente cliente = findById(dto.getClienteId());
-
-        for (Long productoId : dto.getProductoIds()) {
-            Producto producto = productoRepo.findById(productoId)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "El producto con ID " + productoId + " no existe"));
-
-            if (cliente.getProductos().contains(producto)) {
-                throw new IllegalStateException(
-                        "El cliente ya está asociado al producto con ID " + productoId);
-            }
-
-            cliente.getProductos().add(producto);
-            producto.getClientes().add(cliente);
-
-            productoRepo.save(producto);
-        }
-
-        return repo.save(cliente);
     }
 }

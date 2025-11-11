@@ -9,7 +9,7 @@ import lombok.Data;
 
 @Data
 @Entity
-@Table(name = "Productos")
+@Table(name = "producto")
 public class Producto {
 
     @Id
@@ -28,15 +28,8 @@ public class Producto {
     @Column(name = "Precio", nullable = false)
     private float precio;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "producto_cliente",
-            joinColumns = @JoinColumn(name = "producto_id"),
-            inverseJoinColumns = @JoinColumn(name = "cliente_id")
-    )
+    @OneToMany(mappedBy = "producto")
     @JsonIgnore
-    private List<Cliente> clientes = new ArrayList<>();
+    private List<FacturaProducto> itemsFactura = new ArrayList<>();
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Factura factura;
 }

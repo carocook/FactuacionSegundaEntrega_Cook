@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import com.coderhouse.models.Cliente;
 import com.coderhouse.responses.ErrorResponse;
 import com.coderhouse.services.ClienteService;
-import com.coderhouse.dto.AsociacionClienteProductoDTO;
 
 @RestController
 @RequestMapping("/api/clientes")
@@ -74,22 +73,6 @@ public class ClienteController {
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
-        }
-    }
-
-    @PostMapping("/asociar-productos")
-    public ResponseEntity<?> asociarProductosACliente(@RequestBody AsociacionClienteProductoDTO dto) {
-        try {
-            Cliente cliente = clienteService.asociarProductosACliente(dto);
-            return ResponseEntity.ok(cliente);
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(new ErrorResponse("Conflicto", e.getMessage()));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("No encontrado", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }

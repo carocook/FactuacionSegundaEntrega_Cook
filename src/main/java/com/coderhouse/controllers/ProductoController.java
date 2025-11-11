@@ -29,9 +29,9 @@ public class ProductoController {
     public ResponseEntity<List<Producto>> getAllProductos() {
         try {
             List<Producto> productos = svc.findAll();
-            return ResponseEntity.ok(productos); // 200
+            return ResponseEntity.ok(productos);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -39,11 +39,11 @@ public class ProductoController {
     public ResponseEntity<Producto> getProductoById(@PathVariable Long productoId) {
         try {
             Producto producto = svc.findById(productoId);
-            return ResponseEntity.ok(producto); // 200
+            return ResponseEntity.ok(producto);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -51,10 +51,10 @@ public class ProductoController {
     public ResponseEntity<?> createProducto(@RequestBody Producto producto) {
         try {
             Producto productoCreado = svc.save(producto);
-            return ResponseEntity.status(HttpStatus.CREATED).body(productoCreado); // 201
+            return ResponseEntity.status(HttpStatus.CREATED).body(productoCreado);
         } catch (IllegalStateException e) {
             ErrorResponse error = new ErrorResponse("Conflicto", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build(); // 500
         }
@@ -65,11 +65,11 @@ public class ProductoController {
             @PathVariable Long productoId, @RequestBody Producto productoActualizado) {
         try {
             Producto producto = svc.update(productoId, productoActualizado);
-            return ResponseEntity.ok(producto); // 200
+            return ResponseEntity.ok(producto);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -77,11 +77,11 @@ public class ProductoController {
     public ResponseEntity<Void> deleteProductoById(@PathVariable Long productoId) {
         try {
             svc.deleteById(productoId);
-            return ResponseEntity.noContent().build(); // 204
+            return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

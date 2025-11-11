@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.coderhouse.dto.FacturaRequestDTO;
 import com.coderhouse.models.Factura;
 import com.coderhouse.responses.ErrorResponse;
 import com.coderhouse.services.FacturaService;
@@ -21,35 +22,37 @@ public class FacturaController {
     @GetMapping
     public ResponseEntity<List<Factura>> getAllFacturas() {
         try {
-            List<Factura> facturas = svc.findAll();
-            return ResponseEntity.ok(facturas); // 200
+            return ResponseEntity.ok(svc.findAll());
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
     @GetMapping("/{facturaId}")
-    public ResponseEntity<Factura> getFacturaById(@PathVariable Long facturaId) {
+    public ResponseEntity<Factura> getFacturasById(@PathVariable Long facturaId) {
         try {
-            Factura factura = svc.findById(facturaId);
-            return ResponseEntity.ok(factura); // 200
+            return ResponseEntity.ok(svc.findById(facturaId));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
     @PostMapping("/create")
-    public ResponseEntity<?> createFactura(@RequestBody Factura factura) {
+    public ResponseEntity<?> createFactura(@RequestBody FacturaRequestDTO facturaDTO) {
         try {
-            Factura facturaCreada = svc.save(factura);
-            return ResponseEntity.status(HttpStatus.CREATED).body(facturaCreada); // 201
+            Factura facturaCreada = svc.createFactura(facturaDTO);
+            return ResponseEntity.status(HttpStatus.CREATED).body(facturaCreada);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Datos inválidos", e.getMessage()));
         } catch (IllegalStateException e) {
-            ErrorResponse error = new ErrorResponse("Conflicto", e.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ErrorResponse("Conflicto", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError()
+                    .body(new ErrorResponse("Error interno", e.getMessage()));
         }
     }
 
@@ -58,12 +61,11 @@ public class FacturaController {
             @PathVariable Long facturaId,
             @RequestBody Factura facturaActualizada) {
         try {
-            Factura factura = svc.update(facturaId, facturaActualizada);
-            return ResponseEntity.ok(factura); // 200
+            return ResponseEntity.ok(svc.update(facturaId, facturaActualizada));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 
@@ -71,11 +73,11 @@ public class FacturaController {
     public ResponseEntity<Void> deleteFacturaById(@PathVariable Long facturaId) {
         try {
             svc.deleteById(facturaId);
-            return ResponseEntity.noContent().build(); // 204
+            return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build(); // 404
+            return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build(); // 500
+            return ResponseEntity.internalServerError().build();
         }
     }
 }
